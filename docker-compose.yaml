@@ -1,0 +1,25 @@
+services:
+  main-socket:
+    build: .
+    image: replicated-log-app:latest
+    container_name: replicated-main
+    command: ["uv", "run", "main.py", "--host", "0.0.0.0", "--port", "5000", "--type", "main"]
+    ports:
+      - "5000:5000"
+    networks:
+      - replicated-log-network
+    restart: unless-stopped
+
+  secondary-socket:
+    build: .
+    image: replicated-log-app:latest
+    command: ["uv", "run", "main.py", "--host", "0.0.0.0", "--port", "5001", "--type", "secondary", "--main-host", "replicated-main", "--main-port", "5000"]
+    depends_on:
+      - main-socket
+    networks:
+      - replicated-log-network
+    restart: unless-stopped
+
+networks:
+  replicated-log-network:
+    driver: bridge
